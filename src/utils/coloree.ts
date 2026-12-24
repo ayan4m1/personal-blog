@@ -110,5 +110,19 @@ export const getRemainingPct = (colors: ColorSlice[]) =>
     Math.max(0, (1 - colors.reduce((prev, curr) => prev + curr.pct, 0)) * 100)
   );
 
+/**
+ * Removes colors which make up less than minPct of the total, then rescales the
+ * remaining colors so that they still add up to 100%.
+ */
+export const dropMinorColors = (
+  colors: ColorSlice[],
+  minPct = 0.01
+): ColorSlice[] => {
+  const majorColors = colors.filter(({ pct }) => pct >= minPct);
+  const totalPct = majorColors.reduce((prev, { pct }) => prev + pct, 0);
+
+  return majorColors.map(({ color, pct }) => ({ color, pct: pct / totalPct }));
+};
+
 export const getSolveUrl = (colors: ColorSlice[]) =>
   `${window.location.href}?mode=solve#${btoa(JSON.stringify(colors))}`;

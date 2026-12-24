@@ -23,12 +23,15 @@ import type { ChangeEvent } from 'react';
 import {
   createRandomPuzzle,
   createRandomColor,
+  dropMinorColors,
   getRemainingPct
 } from 'utils/coloree';
 import { rgb } from 'd3-color';
 
 import ColorPicker from 'components/coloree/colorPicker';
 import type { ColorSlice } from 'types';
+
+const minImageColors = 3;
 
 interface ColorBuilderProps {
   colors: ColorSlice[];
@@ -54,6 +57,7 @@ export default function ColorBuilder({
   const [slicePercentage, setSlicePercentage] = useState(
     Math.min(50, maxSlicePercentage)
   );
+  const [notEnoughColors, setNotEnoughColors] = useState(false);
 
   const handleSliceColorChange = useCallback(
     (color: ColorResult) => setSelectedColor(color.hex),
@@ -86,6 +90,8 @@ export default function ColorBuilder({
     async (event: ChangeEvent<HTMLInputElement>) => {
       const file = event.target.files?.[0];
 
+      setNotEnoughColors(false);
+
       if (!file) {
         return;
       }
@@ -115,10 +121,20 @@ export default function ColorBuilder({
         return averageValue > 80;
       });
 
-      for (const { color, amount } of colorPalette) {
-        const colorHex = rgb(...color).formatHex();
+      const imageColors = dropMinorColors(
+        colorPalette.map(({ color, amount }) => ({
+          color: rgb(...color).formatHex(),
+          pct: amount
+        }))
+      );
 
-        onSliceAdd(colorHex, amount);
+      if (imageColors.length < minImageColors) {
+        setNotEnoughColors(true);
+        return;
+      }
+
+      for (const { color, pct } of imageColors) {
+        onSliceAdd(color, pct);
       }
     },
     [canvasRef, onSliceAdd]
@@ -226,6 +242,12 @@ export default function ColorBuilder({
         </Card>
         <Card body className="mb-2">
           <Card.Title>Create a Puzzle from an Image</Card.Title>
+          {notEnoughColors && (
+            <Alert variant="danger" className="my-2">
+              There are not enough colors in this image. Please try an image
+              with at least {minImageColors} distinct colors.
+            </Alert>
+          )}
           <Form>
             <Form.Group>
               <Form.Label>Image File</Form.Label>
