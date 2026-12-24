@@ -1,7 +1,7 @@
 const { resolve } = require('path');
 
 const createTriviaPages = async ({ actions, graphql, reporter }) => {
-  const component = resolve('src/components/trivia/game.js');
+  const component = resolve('src/components/trivia/game.tsx');
   const { createPage } = actions;
   const result = await graphql(`
     {
@@ -35,8 +35,8 @@ const createTriviaPages = async ({ actions, graphql, reporter }) => {
 };
 
 const createArticlePages = async ({ actions, graphql, reporter }) => {
-  const component = resolve('src/components/markdownArticle.js');
-  const mdxComponent = resolve('src/components/mdxArticle.js');
+  const component = resolve('src/components/markdownArticle.tsx');
+  const mdxComponent = resolve('src/components/mdxArticleTemplate.js');
   const { createPage } = actions;
   const result = await graphql(`
     {
@@ -113,7 +113,7 @@ const createArticlePages = async ({ actions, graphql, reporter }) => {
   reporter.info(`Created ${counter} markdown/MDX pages!`);
 };
 const createArticleListings = async ({ actions, graphql, reporter }) => {
-  const component = resolve('src/components/articleCategory.js');
+  const component = resolve('src/components/articleCategory.tsx');
   const { createPage } = actions;
   const result = await graphql(`
     {
