@@ -1,8 +1,8 @@
 {
   "compilerOptions": {
-    "module": "esnext",
+    "rootDir": ".",
     "jsx": "react",
-    "baseUrl": "./"
+    "module": "esnext"
   },
   "include": ["src/"]
 }
