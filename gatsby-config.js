@@ -116,7 +116,11 @@ module.exports = {
       resolve: 'gatsby-plugin-sass',
       options: {
         sassOptions: {
-          quietDeps: true
+          quietDeps: true,
+          // compressed output otherwise starts with a BOM, which ends up mid-file
+          // once css-loader hoists the font @import. cssnano then mangles the first
+          // :root selector and browsers discard all of the --bs-* variables
+          charset: false
         }
       }
     },
