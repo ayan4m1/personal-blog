@@ -16196,6 +16196,9 @@ __metadata:
     webpack-cli: "npm:^7.2.3"
     webpack-dev-server: "npm:^6.0.0"
     yup: "npm:^1.7.1"
+  dependenciesMeta:
+    sharp@0.32.6:
+      built: true
   languageName: unknown
   linkType: soft
 
