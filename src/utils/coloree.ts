@@ -6,9 +6,9 @@ import type { ColorSlice, PaletteColor } from 'types';
 
 export const createRandomColor = () =>
   rgb(
-    Math.ceil(Math.random() * 255),
-    Math.ceil(Math.random() * 255),
-    Math.ceil(Math.random() * 255),
+    Math.floor(Math.random() * 255),
+    Math.floor(Math.random() * 255),
+    Math.floor(Math.random() * 255),
     1
   ).formatHex();
 
