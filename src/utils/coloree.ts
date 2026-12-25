@@ -1,6 +1,5 @@
 import { rgb } from 'd3-color';
 import { diff, rgb_to_lab } from 'color-diff';
-import { shuffle } from 'lodash-es';
 
 import type { ColorSlice, PaletteColor } from 'types';
 
@@ -54,7 +53,7 @@ export const createColorPalette = (colors: ColorSlice[]): PaletteColor[] => {
     palette.push({ color: newColor, eliminated: false });
   }
 
-  return shuffle(palette);
+  return palette;
 };
 
 const getLabColor = (hex: string) => {
