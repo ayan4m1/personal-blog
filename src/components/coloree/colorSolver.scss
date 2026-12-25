@@ -18,15 +18,15 @@ $choice-lg: $choice-xs * 1.75;
     justify-content: center;
 
     &--unused {
-      box-shadow: 0 0 4px 4px var($choice-unused-color);
+      box-shadow: 0 0 4px 4px $choice-unused-color;
     }
 
     &--wrongPlace {
-      box-shadow: 0 0 4px 4px var($choice-wrong-place-color);
+      box-shadow: 0 0 4px 4px $choice-wrong-place-color;
     }
 
     &--correctPlace {
-      box-shadow: 0 0 4px 4px var($choice-correct-color);
+      box-shadow: 0 0 4px 4px $choice-correct-color;
     }
 
     &--eliminated {
