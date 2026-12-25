@@ -11,7 +11,15 @@
     [
       "prismjs",
       {
-        "languages": ["js", "jsx", "scss", "graphql", "py"],
+        "languages": [
+          "js",
+          "jsx",
+          "typescript",
+          "tsx",
+          "scss",
+          "graphql",
+          "py"
+        ],
         "plugins": ["line-numbers"],
         "theme": "tomorrow",
         "css": true

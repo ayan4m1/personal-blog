@@ -136,7 +136,10 @@ module.exports = {
           'application/javascript',
           'text/jsx',
           'text/x-scss',
-          'text/mdx'
+          'text/mdx',
+          // .ts and .tsx files, respectively, as identified by the mime package
+          'video/mp2t',
+          'application/octet-stream'
         ]
       }
     },
