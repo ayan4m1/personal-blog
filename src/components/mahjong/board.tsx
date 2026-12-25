@@ -204,7 +204,7 @@ export default function MahjongBoard({ images }: MahjongBoardProps) {
             hint={
               showHints &&
               Boolean(
-                matches.find(
+                matches.some(
                   ([a, b]) => a.index === tile.index || b.index === tile.index
                 )
               )
