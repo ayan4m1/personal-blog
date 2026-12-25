@@ -1,8 +1,11 @@
+$trivia-bg-color: #060ce9;
+$trivia-hover-color: #daa520;
+
 .trivia-category {
   font-size: 12px;
   padding: 8px 0;
   text-align: center;
-  background-color: #060ce9;
+  background-color: var($trivia-bg-color);
   border-bottom: 2px solid $black;
 }
 
@@ -11,11 +14,11 @@
   min-height: 128px;
   align-items: center;
   justify-content: center;
-  background-color: #060ce9;
+  background-color: var($trivia-bg-color);
 }
 
 .trivia-card:hover {
-  border: 2px solid #daa520;
+  border: 2px solid var($trivia-hover-color);
   cursor: pointer;
 }
 
@@ -24,7 +27,7 @@
   height: 80vh;
   display: flex;
   align-items: center;
-  background-color: #060ce9;
+  background-color: var($trivia-bg-color);
   font-size: 28px;
 
   > .container-fluid {
