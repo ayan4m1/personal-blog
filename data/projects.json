@@ -6,17 +6,12 @@
   },
   {
     "category": "js-lib",
-    "description": "A complete PayPal fee calculator for Node.js and the browser",
-    "name": "paypal-fee"
-  },
-  {
-    "category": "js-lib",
     "description": "A Yeoman generator for a modern React application",
     "name": "generator-reackt"
   },
   {
     "category": "js-lib",
-    "description": "A Yeoman generator for a modern Node.js application",
+    "description": "A Yeoman generator for a Node.js application",
     "name": "generator-noder"
   },
   {
@@ -50,12 +45,6 @@
     "category": "docker",
     "description": "Maven + Node in one small Docker image",
     "name": "docker-maven-node"
-  },
-  {
-    "category": "web-app",
-    "description": "Live streaming guinea pigs!",
-    "name": "campigs",
-    "url": "https://campigs.xyz"
   },
   {
     "category": "web-app",
@@ -110,5 +99,17 @@
     "description": "Find the optimal Mario Kart 8 build for any weighting of stats",
     "name": "mk8doptim",
     "url": "https://mk8d.andrewdelisa.com"
+  },
+  {
+    "category": "web-app",
+    "description": "A podcast clip maker with video export and optional captioning",
+    "name": "wavecut",
+    "url": "https://wavecut.andrewdelisa.com"
+  },
+  {
+    "category": "docker",
+    "description": "A self-hosted video annotation platform",
+    "name": "framenote",
+    "url": "https://github.com/ayan4m1/framenote"
   }
 ]
