@@ -1,7 +1,7 @@
 const { resolve } = require('path');
 
 exports.createPages = async ({ actions, graphql, reporter }) => {
-  const mdxComponent = resolve('src/components/mdxArticle.js');
+  const mdxComponent = resolve('src/components/mdxArticleTemplate.js');
   const { createPage } = actions;
   const result = await graphql(`
     {

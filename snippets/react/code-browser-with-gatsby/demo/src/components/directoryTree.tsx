@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 import { Fragment, useState } from 'react';
 import { Row, Col, Nav } from 'react-bootstrap';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -9,25 +8,42 @@ import {
   faFile
 } from '@fortawesome/free-solid-svg-icons';
 
-const getFileName = (path) => path.substring(path.lastIndexOf('/') + 1);
+import type { Snippet, SnippetDirectory } from '../hooks/useSnippets';
 
-export default function DirectoryTree({ activeDocument, node, level = 0 }) {
-  const { path, children, files } = node;
-  const isFile = !Array.isArray(files);
+const getFileName = (path: string) => path.substring(path.lastIndexOf('/') + 1);
+
+interface DirectoryTreeProps {
+  activeDocument: string | null;
+  node: Snippet | SnippetDirectory;
+  level?: number;
+}
+
+export default function DirectoryTree({
+  activeDocument,
+  node,
+  level = 0
+}: DirectoryTreeProps) {
+  const { path } = node;
+  const isFile = !('files' in node);
+  const entries = isFile ? [] : [...node.children, ...node.files];
 
   const [expanded, setExpanded] = useState(level === 0);
 
   return (
     <Fragment>
-      <Row onClick={isFile ? null : () => setExpanded((prevVal) => !prevVal)}>
+      <Row
+        onClick={isFile ? undefined : () => setExpanded((prevVal) => !prevVal)}
+      >
         <Col xs={1}>
           {!isFile && (
             <FontAwesomeIcon icon={expanded ? faCaretDown : faCaretRight} />
           )}
         </Col>
         <Col xs={11} style={level > 0 ? { paddingLeft: (level + 1) * 12 } : {}}>
-          <Nav.Item className={activeDocument === path && 'text-primary'}>
-            <Nav.Link eventKey={isFile ? path : null}>
+          <Nav.Item
+            className={activeDocument === path ? 'text-primary' : undefined}
+          >
+            <Nav.Link eventKey={isFile ? path : undefined}>
               <FontAwesomeIcon
                 icon={isFile ? faFile : faFolder}
                 className="me-1"
@@ -38,7 +54,7 @@ export default function DirectoryTree({ activeDocument, node, level = 0 }) {
         </Col>
       </Row>
       {expanded &&
-        [...(children || []), ...(files || [])].map((child) => (
+        entries.map((child) => (
           <DirectoryTree
             key={child.path}
             node={child}
@@ -49,9 +65,3 @@ export default function DirectoryTree({ activeDocument, node, level = 0 }) {
     </Fragment>
   );
 }
-
-DirectoryTree.propTypes = {
-  activeDocument: PropTypes.string,
-  node: PropTypes.object.isRequired,
-  level: PropTypes.number
-};

@@ -1,6 +1,7 @@
 ---
 path: /react/code-browser-with-gatsby/
 date: 2023-12-23
+editDate: 2026-12-25
 description: How to use Gatsby to provide an elegant code browser interface.
 title: Code Browser with Gatsby
 ---
@@ -51,7 +52,7 @@ This blog generates a page for an article, each of which is contained in an MDX 
 
 ```js
 exports.createPages = async ({ actions, graphql, reporter }) => {
-  const mdxComponent = resolve('src/components/mdxArticle.js');
+  const mdxComponent = resolve('src/components/mdxArticleTemplate.js');
   const { createPage } = actions;
   const result = await graphql(`
     query {
@@ -97,7 +98,7 @@ This queries the MDX nodes provided by `gatsby-plugin-mdx` and creates a page fo
 
 ## Third Step: Querying The Data
 
-Now, in the `src/components/mdxArticle.js` file, we will use the following page query:
+Now, in the `src/components/mdxArticleTemplate.js` file, we will use the following page query. This file only exports the query and renders the `MdxArticle` component. It has to be plain JavaScript because `gatsby-plugin-mdx` parses it without TypeScript support.
 
 ```graphql
 query ($pathGlob: String!) {
@@ -125,10 +126,31 @@ Now we have the data at the page level. However, this is an MDX page - the actua
 
 ## Fourth Step: Integrating With MDX
 
-```jsx
-import CodeBrowser from 'src/components/codeBrowser';
+```tsx
+import type { PageProps } from 'gatsby';
+import { MDXProvider } from '@mdx-js/react';
 
-export default function MdxArticle({ data, children }) {
+import ArticleContainer from 'components/articleContainer';
+import CodeBrowser from 'components/codeBrowser';
+import SnippetProvider from 'components/snippetProvider';
+import type { Snippet } from 'hooks/useSnippets';
+
+interface MdxArticleData {
+  mdx: {
+    frontmatter: {
+      path: string;
+      title: string;
+      description?: string | null;
+      date?: string | null;
+    };
+  };
+  allFile: { nodes: Snippet[] };
+}
+
+export default function MdxArticle({
+  data,
+  children
+}: PageProps<MdxArticleData>) {
   const {
     mdx: { frontmatter },
     allFile: { nodes: snippets }
@@ -153,38 +175,45 @@ export default function MdxArticle({ data, children }) {
 
 We use the `MDXProvider` that `gatsby-plugin-mdx` offers to add in a custom component called `<CodeBrowser />`. Then we pass the snippet data we received from GraphQL to the `SnippetProvider`, which simply copies them into an otherwise empty context.
 
-```jsx
+```tsx
 import Prism from 'prismjs';
 import { uniq } from 'lodash-es';
-import PropTypes from 'prop-types';
 import { useState, useEffect, useMemo } from 'react';
 import { Row, Tab, Col, Card, Container } from 'react-bootstrap';
 
 import DirectoryTree from 'components/directoryTree';
 import useSnippets from 'hooks/useSnippets';
+import type { SnippetDirectory } from 'hooks/useSnippets';
 
-const getDirName = (path) => path.substring(0, path.lastIndexOf('/'));
+const getDirName = (path: string) => path.substring(0, path.lastIndexOf('/'));
 
-const getExtension = (path) => path.substring(path.lastIndexOf('.') + 1);
+const getExtension = (path: string) =>
+  path.substring(path.lastIndexOf('.') + 1);
 
-export default function CodeBrowser({ id }) {
+interface CodeBrowserProps {
+  id: string;
+}
+
+export default function CodeBrowser({ id }: CodeBrowserProps) {
   const { snippets } = useSnippets();
-  const [activeDocument, setActiveDocument] = useState(null);
+  const [activeDocument, setActiveDocument] = useState<string | null>(null);
 
   useEffect(() => {
     const activeDoc = snippets.find(
       (doc) => doc.path.replace(`${id}/`, '') === activeDocument
     );
 
-    if (activeDoc) {
-      Prism.highlightElement(
-        document.getElementById(`doc-${activeDoc.path.replace(`${id}/`, '')}`)
-      );
+    const element =
+      activeDoc &&
+      document.getElementById(`doc-${activeDoc.path.replace(`${id}/`, '')}`);
+
+    if (element) {
+      Prism.highlightElement(element);
     }
   }, [activeDocument]);
 
   const snippetTree = useMemo(() => {
-    const result = {
+    const result: SnippetDirectory = {
       path: '.',
       files: [],
       children: []
@@ -245,7 +274,7 @@ export default function CodeBrowser({ id }) {
   return (
     <Tab.Container
       id={id}
-      activeKey={activeDocument}
+      activeKey={activeDocument ?? ''}
       onSelect={(path) => setActiveDocument(path)}
     >
       <Row className="g-2">
@@ -292,10 +321,6 @@ export default function CodeBrowser({ id }) {
     </Tab.Container>
   );
 }
-
-CodeBrowser.propTypes = {
-  id: PropTypes.string.isRequired
-};
 ```
 
 This component renders a directory/file structure on the left with the selected source code on the right.

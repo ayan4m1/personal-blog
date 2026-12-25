@@ -1,17 +1,24 @@
 import Prism from 'prismjs';
 import { useEffect } from 'react';
-import PropTypes from 'prop-types';
+import type { ReactNode } from 'react';
 import { format, parseISO } from 'date-fns';
 import { Container, Row, Col } from 'react-bootstrap';
 
 import Layout from 'components/layout';
+
+interface ArticleContainerProps {
+  title: string;
+  description?: string | null;
+  date?: string | null;
+  children: ReactNode;
+}
 
 export default function ArticleContainer({
   title,
   description,
   date,
   children
-}) {
+}: ArticleContainerProps) {
   useEffect(() => {
     Prism.manual = true;
     Prism.highlightAll();
@@ -23,7 +30,7 @@ export default function ArticleContainer({
         <Row>
           <Col md="12" className="mb-2">
             <h1>{title}</h1>
-            {Boolean(date) && (
+            {date && (
               <h4>Published on {format(parseISO(date), 'yyyy-MM-dd')}</h4>
             )}
           </Col>
@@ -34,10 +41,3 @@ export default function ArticleContainer({
     </Layout>
   );
 }
-
-ArticleContainer.propTypes = {
-  title: PropTypes.string.isRequired,
-  description: PropTypes.string,
-  date: PropTypes.string,
-  children: PropTypes.node.isRequired
-};
