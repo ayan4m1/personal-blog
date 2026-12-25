@@ -21,8 +21,7 @@ import {
   faFloppyDisk,
   faFolderOpen,
   faHighlighter,
-  faRecycle,
-  faTrash
+  faRecycle
 } from '@fortawesome/free-solid-svg-icons';
 
 import MahjongTile from 'components/mahjong/tile';
@@ -245,9 +244,6 @@ export default function MahjongBoard({ images }: MahjongBoardProps) {
               </Button>
               <Button onClick={handleSaveClick} disabled={!layout.length}>
                 <FontAwesomeIcon icon={faFloppyDisk} /> Save
-              </Button>
-              <Button disabled>
-                <FontAwesomeIcon icon={faTrash} /> Clear
               </Button>
               <Button onClick={handleLoadClick}>
                 <FontAwesomeIcon icon={faFolderOpen} /> Load
