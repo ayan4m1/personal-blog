@@ -16,6 +16,13 @@ export interface TilePosition {
 
 export type PlacedTile = Tile & TilePosition;
 
+export interface MahjongSave {
+  version: 1;
+  /** Seconds played when the game was saved. */
+  elapsedTime: number;
+  layout: PlacedTile[];
+}
+
 export type TileMatch = [PlacedTile, PlacedTile];
 
 /** Either the tile count of each row in a layer, or a single placed tile. */

@@ -2,6 +2,7 @@ import { shuffle } from 'lodash-es';
 
 import type {
   MahjongLayoutRow,
+  MahjongSave,
   PlacedTile,
   Tile,
   TileMatch,
@@ -109,6 +110,42 @@ export function generateLayout(name: keyof typeof layouts): PlacedTile[] {
 
   return result;
 }
+export function serializeGame(layout: PlacedTile[], elapsedTime: number) {
+  const save: MahjongSave = { version: 1, elapsedTime, layout };
+
+  return JSON.stringify(save);
+}
+/** Parses a saved game, throwing if it is not a valid one. */
+export function parseGame(json: string): MahjongSave {
+  const save = JSON.parse(json) as Partial<MahjongSave> | null;
+
+  if (
+    save?.version !== 1 ||
+    !Number.isFinite(save.elapsedTime) ||
+    save.elapsedTime! < 0 ||
+    !Array.isArray(save.layout) ||
+    !save.layout.length ||
+    save.layout.length % 2 !== 0
+  ) {
+    throw new Error('Not a valid mahjong save');
+  }
+
+  // each tile may appear at most once, so remove them as they are used
+  const unusedTiles = new Map(getTiles().map((tile) => [tile.index, tile]));
+  const layout = save.layout.map((saved: PlacedTile | null): PlacedTile => {
+    const tile = saved && unusedTiles.get(saved.index);
+
+    if (!tile || ![saved.layer, saved.x, saved.y].every(Number.isFinite)) {
+      throw new Error('Mahjong save contains an invalid tile');
+    }
+
+    unusedTiles.delete(tile.index);
+
+    return { ...tile, layer: saved.layer, x: saved.x, y: saved.y };
+  });
+
+  return { version: 1, elapsedTime: save.elapsedTime!, layout };
+}
 export function isOpen(tile: PlacedTile, layout: PlacedTile[]) {
   const prevTile = layout.find(
     (t) =>
@@ -152,31 +189,14 @@ export function isMatch(aTile: Tile, bTile: Tile) {
 
   return true;
 }
-function dedupeMatches(matches: TileMatch[]): TileMatch[] {
-  return matches.flatMap(([a, b]) => {
-    const target = matches.find(
-      ([searchA, searchB]) => searchA === b && searchB === a
-    );
+/** Returns every pair of open tiles that match, listing each pair once. */
+export function getAvailableMatches(layout: PlacedTile[]): TileMatch[] {
+  const openTiles = layout.filter((tile) => isOpen(tile, layout));
 
-    return target ? [target] : [];
-  });
-}
-export function getAvailableMatches(layout: PlacedTile[]) {
-  return dedupeMatches(
-    layout.flatMap((tile): TileMatch[] => {
-      const match = layout.find(
-        (searchTile) =>
-          searchTile.index !== tile.index &&
-          isOpen(searchTile, layout) &&
-          isOpen(tile, layout) &&
-          isMatch(searchTile, tile)
-      );
-
-      if (match) {
-        return [[tile, match]];
-      } else {
-        return [];
-      }
-    })
+  return openTiles.flatMap((tile, i) =>
+    openTiles
+      .slice(i + 1)
+      .filter((other) => isMatch(tile, other))
+      .map((other): TileMatch => [tile, other])
   );
 }

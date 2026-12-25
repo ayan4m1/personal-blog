@@ -1,4 +1,11 @@
-import { useRef, useState, useCallback, Fragment, useMemo } from 'react';
+import {
+  useRef,
+  useState,
+  useCallback,
+  useEffect,
+  Fragment,
+  useMemo
+} from 'react';
 import {
   Container,
   Row,
@@ -25,7 +32,9 @@ import {
   getTileImagePath,
   getAvailableMatches,
   isOpen,
-  isMatch
+  isMatch,
+  parseGame,
+  serializeGame
 } from 'utils/mahjong';
 import useTimer from 'hooks/useTimer';
 import useBoundingBoxRef from 'hooks/useBoundingBoxRef';
@@ -42,16 +51,20 @@ export default function MahjongBoard({ images }: MahjongBoardProps) {
     startTimer,
     stopTimer,
     toggleTimer,
-    resetTimer
+    resetTimer,
+    incrementTimer
   } = useTimer();
   const boardRef = useRef<HTMLDivElement>(null);
-  const [solved, setSolved] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [showHints, setShowHints] = useState(false);
   const [activeTile, setActiveTile] = useState<string | null>(null);
-  const boardRect = useBoundingBoxRef(boardRef, [solved, failed]);
   const [layout, setLayout] = useState(generateLayout('turtle'));
   const matches = useMemo(() => getAvailableMatches(layout), [layout]);
+  const solved = layout.length === 0;
+  const failed = !solved && matches.length === 0;
+  const gameOver = solved || failed;
+  // the alerts shift the board, so measure it again when they change
+  const boardRect = useBoundingBoxRef(boardRef, [solved, failed, loadFailed]);
   const completePct = useMemo(() => 1 - layout.length / 144, [layout]);
   const handleMatch = useCallback(
     (a: string, b: string) =>
@@ -75,14 +88,9 @@ export default function MahjongBoard({ images }: MahjongBoardProps) {
         bTileIdx = newVal.findIndex((tile) => tile.index === b);
         newVal.splice(bTileIdx, 1);
 
-        if (!newVal.length) {
-          setSolved(true);
-          stopTimer();
-        }
-
         return newVal;
       }),
-    [stopTimer]
+    []
   );
   const handleTileClick = useCallback(
     (tile: PlacedTile) => {
@@ -90,11 +98,6 @@ export default function MahjongBoard({ images }: MahjongBoardProps) {
         if (prevVal === tile.index) {
           return null;
         } else if (prevVal && isOpen(tile, layout)) {
-          if (matches.length === 1) {
-            setFailed(true);
-            stopTimer();
-          }
-
           handleMatch(prevVal, tile.index);
           return null;
         } else if (isOpen(tile, layout)) {
@@ -105,27 +108,95 @@ export default function MahjongBoard({ images }: MahjongBoardProps) {
       });
       startTimer();
     },
-    [handleMatch, layout, startTimer, stopTimer, matches]
+    [handleMatch, layout, startTimer]
   );
   const handleNew = useCallback(() => {
     setLayout(generateLayout('turtle'));
+    setActiveTile(null);
+    setLoadFailed(false);
     resetTimer();
-  }, [resetTimer]);
+    startTimer();
+  }, [resetTimer, startTimer]);
+  const handleSaveClick = useCallback(() => {
+    const url = URL.createObjectURL(
+      new Blob([serializeGame(layout, elapsedTime)], {
+        type: 'application/json'
+      })
+    );
+    const linkElement = document.createElement('a');
+
+    linkElement.href = url;
+    linkElement.download = 'mahjong.json';
+    linkElement.click();
+    // give the browser a chance to start the download first
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }, [layout, elapsedTime]);
+  const handleLoad = useCallback(
+    async (file: File) => {
+      try {
+        const save = parseGame(await file.text());
+
+        setLayout(save.layout);
+        setActiveTile(null);
+        setLoadFailed(false);
+        resetTimer();
+        incrementTimer(save.elapsedTime * 1000);
+        startTimer();
+      } catch (error) {
+        console.error(error);
+        setLoadFailed(true);
+      }
+    },
+    [resetTimer, incrementTimer, startTimer]
+  );
+  const handleLoadClick = useCallback(() => {
+    const fileElement = document.createElement('input');
+
+    fileElement.type = 'file';
+    fileElement.accept = '.json,application/json';
+    fileElement.addEventListener('change', () => {
+      const file = fileElement.files?.item(0);
+
+      if (file) {
+        void handleLoad(file);
+      }
+    });
+    fileElement.click();
+  }, [handleLoad]);
+
+  useEffect(() => {
+    if (gameOver && running) {
+      stopTimer();
+    }
+  }, [gameOver, running, stopTimer]);
 
   return (
     <Fragment>
       <Container fluid>
         {solved && (
-          <Row className="mb-2">
+          <Row className="my-2">
             <Col>
               <Alert variant="success">You solved it!</Alert>
             </Col>
           </Row>
         )}
         {failed && (
-          <Row className="mb-2">
+          <Row className="my-2">
             <Col>
               <Alert variant="danger">Out of moves, try again!</Alert>
+            </Col>
+          </Row>
+        )}
+        {loadFailed && (
+          <Row className="my-2">
+            <Col>
+              <Alert
+                variant="danger"
+                dismissible
+                onClose={() => setLoadFailed(false)}
+              >
+                That file is not a valid mahjong save.
+              </Alert>
             </Col>
           </Row>
         )}
@@ -172,13 +243,13 @@ export default function MahjongBoard({ images }: MahjongBoardProps) {
               <Button onClick={handleNew}>
                 <FontAwesomeIcon icon={faRecycle} /> New
               </Button>
-              <Button disabled>
+              <Button onClick={handleSaveClick} disabled={!layout.length}>
                 <FontAwesomeIcon icon={faFloppyDisk} /> Save
               </Button>
               <Button disabled>
                 <FontAwesomeIcon icon={faTrash} /> Clear
               </Button>
-              <Button disabled>
+              <Button onClick={handleLoadClick}>
                 <FontAwesomeIcon icon={faFolderOpen} /> Load
               </Button>
               <Button onClick={() => setShowHints((prevVal) => !prevVal)}>
