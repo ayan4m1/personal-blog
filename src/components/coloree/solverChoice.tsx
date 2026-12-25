@@ -21,39 +21,27 @@ export default function SolverChoice({
   children,
   ...props
 }: SolverChoiceProps) {
+  const elemProps: HTMLAttributes<HTMLElement> = {
+    ...props,
+    className: classNames(
+      'color-solver-choice',
+      eliminated && 'color-solver-choice--eliminated',
+      Boolean(type) && `color-solver-choice--${type}`
+    ),
+    style: {
+      ...props.style,
+      backgroundColor: color
+    }
+  };
+
   return (
     <Col xs={2} className="my-2 d-flex justify-content-center">
       {button ? (
-        <button
-          {...props}
-          disabled={disabled}
-          className={classNames(
-            'color-solver-choice',
-            eliminated && 'color-solver-choice--eliminated',
-            Boolean(type) && `color-solver-choice--${type}`
-          )}
-          style={{
-            ...props.style,
-            backgroundColor: color
-          }}
-        >
+        <button {...elemProps} disabled={disabled}>
           {children}
         </button>
       ) : (
-        <div
-          {...props}
-          className={classNames(
-            'color-solver-choice',
-            eliminated && 'color-solver-choice--eliminated',
-            Boolean(type) && `color-solver-choice--${type}`
-          )}
-          style={{
-            ...props.style,
-            backgroundColor: color
-          }}
-        >
-          {children}
-        </div>
+        <div {...elemProps}>{children}</div>
       )}
     </Col>
   );
