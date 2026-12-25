@@ -67,7 +67,7 @@ export default function ColorViewer({
             </Col>
           </Row>
           <Row>
-            <Col xs={12} md={6} className="text-center">
+            <Col xs={12} md={6} className="text-end">
               <ButtonGroup>
                 <Button variant="danger" onClick={onResetClick}>
                   <FontAwesomeIcon icon={faUndo} /> Start Over
