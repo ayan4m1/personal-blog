@@ -51,7 +51,7 @@ wandb.init(
 )
 ```
 
-Not only are we adding in all of our learning hyperparameters, we also add two hardcoded, free-text fields to the config. By using these `algorithm_name` and `algorithm_version` fields and changing them as our code evolves, you can keep track of exactly what piece of code was being used to generate a given run. If you click on a run in W&B, then click the "Run" tab on the left-hand menu, you will see the config values you logged at `init`:
+Not only are we adding in all of our learning hyperparameters, we also add two hardcoded, free-text fields to the config. By using these `algorithm_name` and `algorithm_version` fields and changing them as your code evolves, you can keep track of exactly what piece of code was being used to generate a given run. If you click on a run in W&B, then click the "Run" tab on the left-hand menu, you will see the config values you logged at `init`:
 
 ![configuration parameters example](../../images/software/wandb-run.png)
 
