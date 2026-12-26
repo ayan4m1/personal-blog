@@ -159,6 +159,28 @@ exports.onCreateWebpackConfig = ({ actions }) => {
   });
 };
 
+// thumbnailUrl is optional, so declare it explicitly rather than relying on
+// inference. Paths are relative to the article, as with inline images.
+exports.createSchemaCustomization = ({ actions }) => {
+  actions.createTypes(`
+    type Mdx implements Node {
+      frontmatter: MdxFrontmatter
+    }
+
+    type MdxFrontmatter {
+      thumbnailUrl: File @fileByRelativePath
+    }
+
+    type MarkdownRemark implements Node {
+      frontmatter: MarkdownRemarkFrontmatter
+    }
+
+    type MarkdownRemarkFrontmatter {
+      thumbnailUrl: File @fileByRelativePath
+    }
+  `);
+};
+
 exports.createPages = async (options) => {
   await createArticleListings(options);
   await createArticlePages(options);

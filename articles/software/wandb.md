@@ -3,6 +3,7 @@ path: /software/my-weights-and-biases-tip/
 date: 2025-09-21
 description: A way to enhance your WandB workflow when refining RL algorithms.
 title: My Weights and Biases Tip
+thumbnailUrl: ../../images/software/wandb.png
 ---
 
 If you are using Weights and Biases, you probably already know how useful it can be when refining your reinforcement learning (RL) training strategy. If not, here's a quick overview of what it is, and my tip for how to use it best when iterating on a training agent.

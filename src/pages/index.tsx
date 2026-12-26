@@ -25,15 +25,20 @@ import BodyCard from 'components/bodyCard';
 import FeaturedPost from 'components/featuredPost';
 import type { ArticleFrontmatter, NodeList } from 'types';
 
+interface SharpNode {
+  childImageSharp: { gatsbyImageData: IGatsbyImageData } | null;
+}
+
 interface ArticleNode {
-  frontmatter: Pick<ArticleFrontmatter, 'path' | 'title' | 'date'>;
+  frontmatter: Pick<ArticleFrontmatter, 'path' | 'title' | 'date'> & {
+    thumbnailUrl: SharpNode | null;
+  };
   excerpt: string;
   parent: { relativeDirectory: string } | null;
 }
 
-interface ImageNode {
+interface ImageNode extends SharpNode {
   relativePath: string;
-  childImageSharp: { gatsbyImageData: IGatsbyImageData } | null;
 }
 
 interface IndexPageData {
@@ -46,15 +51,21 @@ export default function IndexPage({ data }: PageProps<IndexPageData>) {
     articles: { nodes: articles },
     images: { nodes: images }
   } = data;
-  const renderImage = ({ frontmatter: { title }, parent }: ArticleNode) => {
-    const articleName = parent?.relativeDirectory;
-    const image =
-      articleName &&
-      getImage(
-        images.find(({ relativePath }) =>
-          relativePath.startsWith(`articles/${articleName}`)
-        )?.childImageSharp?.gatsbyImageData ?? null
-      );
+  const renderImage = ({
+    frontmatter: { title, thumbnailUrl },
+    parent
+  }: ArticleNode) => {
+    const category = parent?.relativeDirectory;
+    const categoryImage = category
+      ? images.find(({ relativePath }) =>
+          relativePath.startsWith(`articles/${category}`)
+        )
+      : null;
+    const image = getImage(
+      thumbnailUrl?.childImageSharp?.gatsbyImageData ??
+        categoryImage?.childImageSharp?.gatsbyImageData ??
+        null
+    );
 
     return image ? <GatsbyImage image={image} alt={title} /> : null;
   };
@@ -162,6 +173,11 @@ export const query = graphql`
               path
               title
               date
+              thumbnailUrl {
+                childImageSharp {
+                  gatsbyImageData(layout: CONSTRAINED, width: 800)
+                }
+              }
             }
             excerpt(pruneLength: 250)
             parent {
@@ -175,6 +191,11 @@ export const query = graphql`
               path
               title
               date
+              thumbnailUrl {
+                childImageSharp {
+                  gatsbyImageData(layout: CONSTRAINED, width: 800)
+                }
+              }
             }
             excerpt(pruneLength: 250)
             parent {
