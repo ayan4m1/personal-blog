@@ -111,5 +111,10 @@
     "description": "A self-hosted video annotation platform",
     "name": "framenote",
     "url": "https://framenote.andrewdelisa.com"
+  },
+  {
+    "category": "cli-util",
+    "description": "An agentic coding assistant capable of using OpenAI, Anthropic, or Ollama as its LLM provider",
+    "name": "agentiq"
   }
 ]

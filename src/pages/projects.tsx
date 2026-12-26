@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { graphql } from 'gatsby';
 import type { PageProps } from 'gatsby';
 import { Container, Row, Col } from 'react-bootstrap';
-import { faGlobe } from '@fortawesome/free-solid-svg-icons';
+import { faGlobe, faTerminal } from '@fortawesome/free-solid-svg-icons';
 import { faDocker, faJs, faUsb } from '@fortawesome/free-brands-svg-icons';
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 
@@ -61,6 +61,12 @@ const categories: ProjectCategory[] = [
     name: 'Minecraft',
     svgIcon: minecraftLogo,
     bgColor: '#55db48'
+  },
+  {
+    id: 'cli-util',
+    name: 'CLI Utility',
+    icon: faTerminal,
+    bgColor: '#942f2f'
   }
 ];
 
